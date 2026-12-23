@@ -1,4 +1,4 @@
-FROM node:22-alpine AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -8,7 +8,7 @@ RUN npm ci --ignore-scripts
 COPY src/ ./src/
 RUN npm run build
 
-FROM node:22-alpine AS dashboard-builder
+FROM node:26-alpine AS dashboard-builder
 
 WORKDIR /dashboard
 
@@ -18,7 +18,7 @@ COPY dashboard/src/ ./src/
 
 RUN npm ci --ignore-scripts && npm run build
 
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 
 WORKDIR /app
 
