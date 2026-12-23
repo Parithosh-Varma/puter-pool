@@ -24,7 +24,7 @@ npm run typecheck
 
 ## Code Conventions
 
-- **TypeScript**: strict mode, ES2022 target, commonjs modules
+- **TypeScript**: strict mode, ES2022 target, ESM (NodeNext) modules
 - **No comments in source code** unless absolutely necessary
 - **Imports**: external libraries first, then internal modules with absolute paths from `src/`
 - **Error handling**: always use try/catch with proper error messages; never swallow errors

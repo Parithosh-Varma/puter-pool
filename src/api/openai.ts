@@ -1,9 +1,9 @@
 import { Router, Request, Response } from 'express';
 import fetch from 'node-fetch';
 import { v4 as uuidv4 } from 'uuid';
-import { RequestScheduler } from '../scheduler/RequestScheduler';
-import { getLogger } from '../logger';
-import { ChatMessage } from '../types';
+import { RequestScheduler } from '../scheduler/RequestScheduler.js';
+import { getLogger } from '../logger/index.js';
+import { ChatMessage } from '../types.js';
 
 export function createOpenAIRouter(
   requestScheduler: RequestScheduler,

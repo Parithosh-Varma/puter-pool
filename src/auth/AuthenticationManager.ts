@@ -1,8 +1,8 @@
 import { EventEmitter } from 'events';
 import fetch from 'node-fetch';
-import { Account, AccountStatus } from '../types';
-import { getLogger } from '../logger';
-import { getConfig } from '../config';
+import { Account } from '../types.js';
+import { getLogger } from '../logger/index.js';
+import { getConfig } from '../config/index.js';
 
 export interface AuthResult {
   valid: boolean;

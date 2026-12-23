@@ -1,14 +1,15 @@
 import { Router, Request, Response } from 'express';
 import fetch from 'node-fetch';
-import { AccountManager } from '../accounts/AccountManager';
-import { CreditTracker } from '../credit/CreditTracker';
-import { HealthChecker } from '../health/HealthChecker';
-import { RequestScheduler } from '../scheduler/RequestScheduler';
-import { AuthenticationManager } from '../auth/AuthenticationManager';
-import { CreateAccountInput, UpdateAccountInput, AIRequestInput, DashboardStats, SchedulerStrategy } from '../types';
-import { getLogger } from '../logger';
-import { getConfig } from '../config';
-import { Database } from '../database';
+import { OAuth2Client } from 'google-auth-library';
+import { AccountManager } from '../accounts/AccountManager.js';
+import { CreditTracker } from '../credit/CreditTracker.js';
+import { HealthChecker } from '../health/HealthChecker.js';
+import { RequestScheduler } from '../scheduler/RequestScheduler.js';
+import { AuthenticationManager } from '../auth/AuthenticationManager.js';
+import { CreateAccountInput, UpdateAccountInput, AIRequestInput, DashboardStats, SchedulerStrategy } from '../types.js';
+import { getLogger } from '../logger/index.js';
+import { getConfig } from '../config/index.js';
+import { Database } from '../database/index.js';
 
 export function createRouter(
   accountManager: AccountManager,
@@ -24,7 +25,6 @@ export function createRouter(
   // Google OAuth token exchange — always open
   router.post('/auth/google', async (req: Request, res: Response) => {
     try {
-      const { OAuth2Client } = require('google-auth-library');
       const config = getConfig();
       const client = new OAuth2Client();
       const { idToken } = req.body;

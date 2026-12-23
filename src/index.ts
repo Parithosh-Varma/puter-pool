@@ -3,24 +3,29 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { loadConfig } from './config';
-import { getLogger } from './logger';
-import { AccountManager } from './accounts/AccountManager';
-import { AuthenticationManager } from './auth/AuthenticationManager';
-import { CreditTracker } from './credit/CreditTracker';
-import { HealthChecker } from './health/HealthChecker';
-import { RequestScheduler } from './scheduler/RequestScheduler';
-import { Database } from './database';
-import { createRouter } from './api/routes';
-import { createOpenAIRouter } from './api/openai';
-import { createAnthropicRouter } from './api/anthropic';
-import { requestLogger } from './api/middleware';
-import { firebaseAuth } from './auth/FirebaseAuth';
+import { loadConfig } from './config/index.js';
+import { getLogger } from './logger/index.js';
+import { AccountManager } from './accounts/AccountManager.js';
+import { AuthenticationManager } from './auth/AuthenticationManager.js';
+import { CreditTracker } from './credit/CreditTracker.js';
+import { HealthChecker } from './health/HealthChecker.js';
+import { RequestScheduler } from './scheduler/RequestScheduler.js';
+import { Database } from './database/index.js';
+import { createRouter } from './api/routes.js';
+import { createOpenAIRouter } from './api/openai.js';
+import { createAnthropicRouter } from './api/anthropic.js';
+import { requestLogger } from './api/middleware.js';
+import { firebaseAuth } from './auth/FirebaseAuth.js';
 
 async function main(): Promise<void> {
-  try { const { execSync } = await import('child_process'); execSync('lsof -ti:3000 2>/dev/null | xargs kill -9 2>/dev/null || true', { stdio: 'ignore' }); } catch {}
   const config = loadConfig();
   const log = getLogger();
+  try {
+    const { execSync } = await import('child_process');
+    execSync('lsof -ti:3000 2>/dev/null | xargs kill -9 2>/dev/null || true', { stdio: 'ignore' });
+  } catch (err) {
+    if (process.env.DEBUG) log.warn('Main', 'Port cleanup failed', { error: err instanceof Error ? err.message : String(err) });
+  }
 
   log.info('Main', 'Starting Puter Account Pool Manager', {
     metadata: {

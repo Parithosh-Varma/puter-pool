@@ -1,17 +1,29 @@
 import { Router, Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
-import { RequestScheduler } from '../scheduler/RequestScheduler';
-import { getLogger } from '../logger';
-import { ChatMessage } from '../types';
+import { RequestScheduler } from '../scheduler/RequestScheduler.js';
+import { getLogger } from '../logger/index.js';
+import { ChatMessage } from '../types.js';
+
+interface AnthropicContentBlock {
+  type?: string;
+  text?: unknown;
+}
+
+interface AnthropicMessage {
+  role?: string;
+  content?: unknown;
+}
 
 function anthropicContentToText(content: unknown): string {
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) {
     return content
-      .map((b: any) => {
+      .map((b: unknown) => {
         if (typeof b === 'string') return b;
-        if (b?.type === 'text' && typeof b.text === 'string') return b.text;
-        if (b?.type === 'image') return '[image]';
+        if (!b || typeof b !== 'object') return '';
+        const block = b as AnthropicContentBlock;
+        if (block.type === 'text' && typeof block.text === 'string') return block.text;
+        if (block.type === 'image') return '[image]';
         return '';
       })
       .join('');
@@ -19,7 +31,7 @@ function anthropicContentToText(content: unknown): string {
   return String(content ?? '');
 }
 
-function toChatMessages(anthropicMessages: any[], system: unknown): ChatMessage[] {
+function toChatMessages(anthropicMessages: AnthropicMessage[], system: unknown): ChatMessage[] {
   const out: ChatMessage[] = [];
   const sysText = anthropicContentToText(system);
   if (sysText) out.push({ role: 'system', content: sysText });
