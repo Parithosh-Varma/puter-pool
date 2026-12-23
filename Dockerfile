@@ -17,7 +17,6 @@ RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --ignore-scripts
 
 COPY --from=builder /app/dist ./dist
-COPY public/ ./public/
 
 RUN mkdir -p /app/data /app/logs && chown -R 1000:1000 /app
 
