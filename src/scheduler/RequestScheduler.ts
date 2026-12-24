@@ -8,12 +8,31 @@ import {
   RequestRecord,
   QueuedRequest,
   SchedulerStrategy,
-} from '../types';
-import { getLogger } from '../logger';
-import { getConfig } from '../config';
-import { AccountManager } from '../accounts/AccountManager';
-import { CreditTracker } from '../credit/CreditTracker';
-import { HealthChecker } from '../health/HealthChecker';
+} from '../types.js';
+import { getLogger } from '../logger/index.js';
+import { getConfig } from '../config/index.js';
+import { AccountManager } from '../accounts/AccountManager.js';
+import { CreditTracker } from '../credit/CreditTracker.js';
+import { HealthChecker } from '../health/HealthChecker.js';
+
+function extractDriverContent(value: unknown): unknown {
+  if (typeof value === 'string' || !value || typeof value !== 'object') return value;
+  const obj = value as Record<string, unknown>;
+  const message = obj.message;
+  if (message && typeof message === 'object') {
+    const content = (message as Record<string, unknown>).content;
+    if (content !== undefined) return content;
+  }
+  const choices = obj.choices;
+  if (Array.isArray(choices) && choices.length > 0 && choices[0] && typeof choices[0] === 'object') {
+    const choiceMessage = (choices[0] as Record<string, unknown>).message;
+    if (choiceMessage && typeof choiceMessage === 'object') {
+      const content = (choiceMessage as Record<string, unknown>).content;
+      if (content !== undefined) return content;
+    }
+  }
+  return obj.text ?? obj.content ?? JSON.stringify(value);
+}
 
 export class RequestScheduler extends EventEmitter {
   private accountManager: AccountManager;
@@ -83,7 +102,7 @@ export class RequestScheduler extends EventEmitter {
 
       if (result.success) {
         this.creditTracker.recordUsage(account.id);
-        this.recordHistory(requestId, account.id, input, result, startTime);
+        this.recordHistory(requestId, account.id, input, result);
         return result;
       }
 
@@ -103,7 +122,7 @@ export class RequestScheduler extends EventEmitter {
         }
       }
 
-      this.recordHistory(requestId, account.id, input, result, startTime);
+      this.recordHistory(requestId, account.id, input, result);
       return {
         ...result,
         retryCount,
@@ -134,7 +153,7 @@ export class RequestScheduler extends EventEmitter {
         statusCode: null,
         error: errorMsg,
       };
-      this.recordHistory(requestId, account.id, input, result, startTime);
+      this.recordHistory(requestId, account.id, input, result);
       return result;
     }
   }
@@ -222,25 +241,29 @@ export class RequestScheduler extends EventEmitter {
 
       const latency = Date.now() - startTime;
       const raw = await response.text().catch(() => '');
-      let parsed: any = null;
-      try { parsed = raw ? JSON.parse(raw) : null; } catch { parsed = null; }
+      let parsed: Record<string, unknown> | null = null;
+      try { parsed = raw ? JSON.parse(raw) as Record<string, unknown> : null; } catch { parsed = null; }
 
       if (response.ok && parsed && parsed.success !== false) {
-        const result = parsed.result ?? parsed;
-        const content = result?.message?.content
-          ?? result?.choices?.[0]?.message?.content
-          ?? result?.text
-          ?? result?.content
-          ?? (typeof result === 'string' ? result : JSON.stringify(result));
+        const content = extractDriverContent(parsed.result ?? parsed);
         log.info('RequestScheduler', `Request succeeded on ${account.id} via drivers/call`, { accountId: account.id, requestId, latency });
         return { success: true, response: String(content), accountId: account.id, latency, retryCount: 0, statusCode: response.status, error: null };
       }
 
+      const errorInfo = parsed?.error;
+      const metadata = parsed?.metadata;
+      const errorCode = errorInfo && typeof errorInfo === 'object'
+        ? (errorInfo as Record<string, unknown>).code
+        : undefined;
+      const usageLimited = metadata && typeof metadata === 'object'
+        ? (metadata as Record<string, unknown>).usage_limited
+        : undefined;
+
       let errorMsg = `HTTP ${response.status}`;
       if (raw) errorMsg += `: ${raw.slice(0, 400)}`;
-      else if (parsed?.error) errorMsg += `: ${JSON.stringify(parsed.error).slice(0, 400)}`;
+      else if (errorInfo) errorMsg += `: ${JSON.stringify(errorInfo).slice(0, 400)}`;
 
-      if (response.status === 429 || response.status === 402 || parsed?.error?.code === 'insufficient_funds' || parsed?.metadata?.usage_limited) {
+      if (response.status === 429 || response.status === 402 || errorCode === 'insufficient_funds' || usageLimited) {
         this.accountManager.setAccountStatus(account.id, 'exhausted');
         log.warn('RequestScheduler', `Account ${account.id} rate limited/credit exhausted`, { accountId: account.id, requestId, statusCode: response.status });
       }
@@ -363,7 +386,6 @@ export class RequestScheduler extends EventEmitter {
     accountId: string | null,
     input: AIRequestInput,
     result: AIRequestResult,
-    startTime: number,
   ): void {
     const record: RequestRecord = {
       id: requestId,

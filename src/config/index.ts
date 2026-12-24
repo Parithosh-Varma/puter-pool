@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { AppConfig, LogLevel, SchedulerStrategy } from '../types';
+import { AppConfig, LogLevel, SchedulerStrategy } from '../types.js';
 
 dotenv.config();
 

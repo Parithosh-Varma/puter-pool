@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { OAuth2Client } from 'google-auth-library';
-import { getConfig } from '../config';
-import { getLogger } from '../logger';
+import { getConfig } from '../config/index.js';
+import { getLogger } from '../logger/index.js';
 
 const client = new OAuth2Client();
 
@@ -12,11 +12,9 @@ export interface AuthUser {
   picture: string | null;
 }
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: AuthUser;
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    user?: AuthUser;
   }
 }
 

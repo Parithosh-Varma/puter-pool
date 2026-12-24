@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
-import { CreditInfo } from '../types';
-import { getLogger } from '../logger';
-import { AccountManager } from '../accounts/AccountManager';
+import { CreditInfo } from '../types.js';
+import { getLogger } from '../logger/index.js';
+import { AccountManager } from '../accounts/AccountManager.js';
 
 export class CreditTracker extends EventEmitter {
   private creditMap: Map<string, CreditInfo> = new Map();

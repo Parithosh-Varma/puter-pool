@@ -1,9 +1,9 @@
 import { EventEmitter } from 'events';
 import fetch from 'node-fetch';
-import { Account, HealthStatus, AccountStatus } from '../types';
-import { getLogger } from '../logger';
-import { getConfig } from '../config';
-import { AccountManager } from '../accounts/AccountManager';
+import { Account, HealthStatus } from '../types.js';
+import { getLogger } from '../logger/index.js';
+import { getConfig } from '../config/index.js';
+import { AccountManager } from '../accounts/AccountManager.js';
 
 export class HealthChecker extends EventEmitter {
   private healthMap: Map<string, HealthStatus> = new Map();
@@ -62,7 +62,6 @@ export class HealthChecker extends EventEmitter {
   }
 
   async runHealthChecks(): Promise<Map<string, HealthStatus>> {
-    const config = getConfig();
     const log = getLogger();
     const accounts = this.accountManager.getAllAccounts().filter(
       a => a.status === 'active' || a.status === 'error' || a.status === 'pending_verification',

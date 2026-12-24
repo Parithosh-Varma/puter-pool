@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { getConfig } from '../config';
-import { getLogger } from '../logger';
+import { getConfig } from '../config/index.js';
+import { getLogger } from '../logger/index.js';
 
 export function apiKeyAuth(req: Request, res: Response, next: NextFunction): void {
   const config = getConfig();

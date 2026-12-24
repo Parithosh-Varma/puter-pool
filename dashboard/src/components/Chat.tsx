@@ -95,7 +95,7 @@ export default function Chat() {
       if (!signedIn) await timeout(puter.auth.signIn(), 20000, 'signIn');
       const stillIn = await timeout(puter.auth.isSignedIn(), 8000, 'isSignedIn') as boolean;
       if (!stillIn) throw new Error('Sign-in required — popup was closed/blocked. Allow puter.com popups and retry');
-      const resp = await timeout((puter.ai.chat as any)(prompt, { model }), 25000, 'puter.ai.chat');
+      const resp: any = await timeout((puter.ai.chat as any)(prompt, { model }), 25000, 'puter.ai.chat');
       let text = '';
       if (typeof resp === 'string') text = resp;
       else if (resp?.message?.content) text = Array.isArray(resp.message.content) ? resp.message.content.map((c: any) => c.text || c.content || '').join('') : resp.message.content;

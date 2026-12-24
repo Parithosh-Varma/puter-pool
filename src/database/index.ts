@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync } from 'fs';
 import { dirname } from 'path';
-import { RequestRecord } from '../types';
-import { getLogger } from '../logger';
+import { DatabaseSync } from 'node:sqlite';
+import { RequestRecord } from '../types.js';
+import { getLogger } from '../logger/index.js';
 
-type SqliteDb = any;
+type SqliteDb = InstanceType<typeof DatabaseSync>;
 
 interface ResponseRow {
   id: string;
@@ -37,7 +38,6 @@ export class Database {
   initialize(): void {
     const sqlitePath = process.env.SQLITE_PATH || 'data/pool.db';
     try {
-      const { DatabaseSync } = require('node:sqlite');
       const dir = dirname(sqlitePath);
       if (dir !== '.' && !existsSync(dir)) mkdirSync(dir, { recursive: true });
       this.sqlite = new DatabaseSync(sqlitePath);
@@ -125,7 +125,7 @@ export class Database {
     if (!this.sqlite) return [];
     try {
       const stmt = this.sqlite.prepare('SELECT * FROM ai_responses ORDER BY created_at DESC LIMIT ? OFFSET ?');
-      const rows = stmt.all(limit, offset) as ResponseRow[];
+      const rows = stmt.all(limit, offset) as unknown as ResponseRow[];
       return rows.map(r => ({ ...r, success: Boolean(r.success) } as ResponseRow));
     } catch (err) {
       getLogger().error('Database', 'Failed to query responses (sqlite)', {
@@ -139,7 +139,7 @@ export class Database {
     if (!this.sqlite) return [];
     try {
       const stmt = this.sqlite.prepare('SELECT * FROM ai_responses WHERE account_id = ? ORDER BY created_at DESC LIMIT ?');
-      const rows = stmt.all(accountId, limit) as ResponseRow[];
+      const rows = stmt.all(accountId, limit) as unknown as ResponseRow[];
       return rows.map(r => ({ ...r, success: Boolean(r.success) } as ResponseRow));
     } catch (err) {
       getLogger().error('Database', 'Failed to query responses by account (sqlite)', {
@@ -178,7 +178,7 @@ export class Database {
   async loadAccounts(): Promise<Array<{ id: string; name: string; token: string; dailyCreditLimit: number }>> {
     if (!this.sqlite) return [];
     try {
-      const rows = this.sqlite.prepare('SELECT * FROM puter_accounts ORDER BY created_at ASC').all() as AccountRow[];
+      const rows = this.sqlite.prepare('SELECT * FROM puter_accounts ORDER BY created_at ASC').all() as unknown as AccountRow[];
       return rows.map(r => ({
         id: r.id,
         name: r.name,

@@ -1,9 +1,9 @@
 import { EventEmitter } from 'events';
 import { v4 as uuidv4 } from 'uuid';
-import { Account, AccountStatus, CreateAccountInput, UpdateAccountInput } from '../types';
-import { getLogger } from '../logger';
-import { getConfig } from '../config';
-import { Database } from '../database';
+import { Account, AccountStatus, CreateAccountInput, UpdateAccountInput } from '../types.js';
+import { getLogger } from '../logger/index.js';
+import { getConfig } from '../config/index.js';
+import { Database } from '../database/index.js';
 
 export type AccountEvent = 'account:added' | 'account:removed' | 'account:updated' | 'account:status-changed';
 

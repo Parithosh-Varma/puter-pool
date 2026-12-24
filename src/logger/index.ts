@@ -1,8 +1,8 @@
 import winston from 'winston';
 import path from 'path';
 import fs from 'fs';
-import { LogEntry, LogLevel } from '../types';
-import { getConfig } from '../config';
+import { LogEntry, LogLevel } from '../types.js';
+import { getConfig } from '../config/index.js';
 
 class Logger {
   private logger: winston.Logger;

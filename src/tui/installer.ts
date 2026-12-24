@@ -69,9 +69,8 @@ const logText = new TextRenderable(renderer, {
 });
 
 function renderSteps() {
-  // @ts-ignore — children is internal in some versions
-  const kids: any[] = (listBox as any).children ? [...(listBox as any).children] : [];
-  kids.forEach((c: any) => listBox.remove(c));
+  const kids = listBox.getChildren();
+  kids.forEach(c => listBox.remove(c));
   steps.forEach((s, i) => {
     const state = status[s.id] || (i < current ? "done" : i === current ? "run" : "pending");
     const icon = state === "done" ? "✔" : state === "run" ? "◐" : "○";
@@ -152,7 +151,7 @@ renderer.keyInput.on("keypress", k => {
     status.build = "run";
     renderSteps();
     await run("npm", ["run", "build"], DIR);
-    try { await run("bash", ["-c", "chmod +x dist/index.js"], DIR); } catch {}
+    try { await run("bash", ["-c", "chmod +x dist/index.js"], DIR); } catch { log("chmod skipped"); }
     status.build = "done";
     current = 5;
     renderSteps();
@@ -165,7 +164,7 @@ renderer.keyInput.on("keypress", k => {
     status.ready = "done";
     renderSteps();
     logText.content = "✓ installed — press Enter to start pool (or q to quit)";
-    logText.fg = "#00A85A" as any;
+    logText.fg = "#00A85A";
 
     renderer.keyInput.on("keypress", async k => {
       if (k.name === "return" || k.name === "enter") {
@@ -174,9 +173,10 @@ renderer.keyInput.on("keypress", k => {
         spawn2("npm", ["run", "dev"], { cwd: DIR, stdio: "inherit", shell: true });
       }
     });
-  } catch (e: any) {
-    logText.content = `✗ ${e.message.slice(0, 60)}`;
-    logText.fg = "#FF3B1F" as any;
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : String(e);
+    logText.content = `✗ ${message.slice(0, 60)}`;
+    logText.fg = "#FF3B1F";
   }
 })();
 }
